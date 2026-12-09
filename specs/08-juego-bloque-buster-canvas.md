@@ -1,6 +1,6 @@
 # SPEC 08 — Juego BLOQUE BUSTER jugable en canvas
 
-**Estado:** Aprobado
+**Estado:** Implementado
 **Depende de:** SPEC 05 (`05-juego-meteoro-canvas.md`), SPEC 06 (`06-catalogo-leaderboard-supabase.md`), SPEC 07 (`07-juego-tetris-canvas.md`, crea el registro `PLAYABLE`)
 **Fecha:** 2026-12-09
 **Objetivo:** Hacer jugable la ficha existente BLOQUE BUSTER (`bloque-buster`) con un motor en canvas portado de `references/started-games/04-arkanoid/` y jugable en `#/juegos/bloque-buster/jugar`, que usa el HUD, la pausa, el modal de fin de partida y el leaderboard de la plataforma.

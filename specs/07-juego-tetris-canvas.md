@@ -1,6 +1,6 @@
 # SPEC 07 — Juego CAÍDA jugable en canvas
 
-**Estado:** Aprobado
+**Estado:** Implementado
 **Depende de:** SPEC 05 (`05-juego-meteoro-canvas.md`), SPEC 06 (`06-catalogo-leaderboard-supabase.md`)
 **Fecha:** 2026-12-09
 **Objetivo:** Hacer jugable la ficha CAÍDA (id `tetris`, antes `caida`) con un motor en canvas portado de `references/started-games/03-tetris/` y jugable en `#/juegos/tetris/jugar`, que usa el HUD, la pausa, el modal de fin de partida y el leaderboard de la plataforma.
