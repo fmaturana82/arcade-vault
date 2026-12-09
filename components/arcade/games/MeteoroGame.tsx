@@ -7,13 +7,22 @@ import {
   type MeteoroGame as MeteoroEngine,
   type MeteoroStats,
 } from "@/games/meteoro/engine";
-interface MeteoroGameProps {
-  paused: boolean;
-  /** Cambia para pedir un reinicio (JUGAR DE NUEVO). */
-  runId: number;
-  onStats: (s: MeteoroStats) => void;
-  onGameOver: (score: number) => void;
-  onTogglePause: () => void;
+import type { PlayableProps, PlayableStats } from "./registry";
+/** MeteoroStats → PlayableStats: el disparo triple va al HUD como stat extra "DISPARO". */
+function toPlayable(s: MeteoroStats): PlayableStats {
+  const on = s.tripleShot > 0;
+  return {
+    score: s.score,
+    lives: s.lives,
+    level: s.level,
+    extra: [
+      {
+        label: "Disparo",
+        value: on ? `3x ${s.tripleShot.toFixed(1)}s` : "—",
+        on,
+      },
+    ],
+  };
 }
 /** Canvas de METEORO: monta el motor, lo destruye al desmontar y aplica pausa/reinicio. */
 export default function MeteoroGame({
@@ -22,7 +31,7 @@ export default function MeteoroGame({
   onStats,
   onGameOver,
   onTogglePause,
-}: MeteoroGameProps) {
+}: PlayableProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<MeteoroEngine | null>(null);
   // Callbacks siempre frescos sin recrear el motor.
@@ -44,7 +53,7 @@ export default function MeteoroGame({
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     const engine = createMeteoroGame(canvas, {
-      onStats: (s) => callbacksRef.current.onStats(s),
+      onStats: (s) => callbacksRef.current.onStats(toPlayable(s)),
       onGameOver: (score) => callbacksRef.current.onGameOver(score),
       onTogglePause: () => callbacksRef.current.onTogglePause(),
     });

@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useReducer, useState } from "react";
-import type { MeteoroStats } from "@/games/meteoro/engine";
 import { formatScore } from "@/lib/data";
 import { routeToHash } from "@/lib/route";
 import type { Navigate, ScoreEntry, User } from "./ArcadeApp";
 import { useGames } from "./GamesContext";
-import MeteoroGame from "./games/MeteoroGame";
+import { PLAYABLE, type PlayableStats } from "./games/registry";
 
 interface GamePlayerProps {
   id: string;
@@ -24,12 +23,7 @@ interface SimState {
 type SimAction = { type: "tick"; points: number } | { type: "reset" };
 
 const INITIAL: SimState = { score: 0, lives: 3, level: 1 };
-const METEORO_INITIAL: MeteoroStats = {
-  score: 0,
-  lives: 3,
-  level: 1,
-  tripleShot: 0,
-};
+const PLAYABLE_INITIAL: PlayableStats = { score: 0, lives: 3, level: 1 };
 
 function simReducer(state: SimState, action: SimAction): SimState {
   if (action.type === "reset") return INITIAL;
@@ -48,11 +42,12 @@ export default function GamePlayer({
   const { getGame } = useGames();
   const game = useMemo(() => getGame(id), [getGame, id]);
   const [sim, dispatch] = useReducer(simReducer, INITIAL);
-  // METEORO es jugable: el HUD viene del motor. El resto de juegos sigue simulado.
-  const isMeteoro = id === "meteoro";
-  const [meteoro, setMeteoro] = useState<MeteoroStats>(METEORO_INITIAL);
+  // Juegos del registro: el HUD viene del motor. El resto sigue simulado.
+  const playable = PLAYABLE[id];
+  const isPlayable = playable !== undefined;
+  const [real, setReal] = useState<PlayableStats>(PLAYABLE_INITIAL);
   const [runId, setRunId] = useState(0);
-  const { score, lives, level } = isMeteoro ? meteoro : sim;
+  const { score, lives, level } = isPlayable ? real : sim;
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -65,30 +60,30 @@ export default function GamePlayer({
   }, [game, navigate]);
 
   useEffect(() => {
-    if (over || paused || isMeteoro) return;
+    if (over || paused || isPlayable) return;
     const t = setInterval(
       () =>
         dispatch({ type: "tick", points: Math.floor(10 + Math.random() * 90) }),
       220,
     );
     return () => clearInterval(t);
-  }, [over, paused, isMeteoro]);
+  }, [over, paused, isPlayable]);
 
   if (!game) return null;
 
   const restart = () => {
     dispatch({ type: "reset" });
-    if (isMeteoro) setRunId((r) => r + 1);
+    if (isPlayable) setRunId((r) => r + 1);
     setPaused(false);
     setOver(false);
     setSaved(false);
   };
 
-  const meteoroGameOver = (finalScore: number) => {
-    setMeteoro((s) => ({ ...s, score: finalScore }));
+  const playableGameOver = (finalScore: number) => {
+    setReal((s) => ({ ...s, score: finalScore }));
     setOver(true);
   };
-  const meteoroTogglePause = () => {
+  const playableTogglePause = () => {
     if (!over) setPaused((p) => !p);
   };
 
@@ -121,20 +116,16 @@ export default function GamePlayer({
             <div className="l">Nivel</div>
             <div className="v">{String(level).padStart(2, "0")}</div>
           </div>
-          {isMeteoro && (
-            <div
-              className={
-                "hud-stat shot" + (meteoro.tripleShot > 0 ? " on" : "")
-              }
-            >
-              <div className="l">Disparo</div>
-              <div className="v">
-                {meteoro.tripleShot > 0
-                  ? `3x ${meteoro.tripleShot.toFixed(1)}s`
-                  : "—"}
+          {isPlayable &&
+            real.extra?.map((stat) => (
+              <div
+                key={stat.label}
+                className={"hud-stat extra" + (stat.on ? " on" : "")}
+              >
+                <div className="l">{stat.label}</div>
+                <div className="v">{stat.value}</div>
               </div>
-            </div>
-          )}
+            ))}
         </div>
         <div className="hud-actions">
           <button
@@ -164,13 +155,13 @@ export default function GamePlayer({
 
       <div className="crt">
         <div className="crt-screen">
-          {isMeteoro ? (
-            <MeteoroGame
+          {playable ? (
+            <playable.Component
               paused={paused || over}
               runId={runId}
-              onStats={setMeteoro}
-              onGameOver={meteoroGameOver}
-              onTogglePause={meteoroTogglePause}
+              onStats={setReal}
+              onGameOver={playableGameOver}
+              onTogglePause={playableTogglePause}
             />
           ) : (
             <div className="game-arena" aria-hidden="true">
@@ -212,11 +203,7 @@ export default function GamePlayer({
           <span>CARGA · 1MB</span>
         </div>
       </div>
-      {isMeteoro && (
-        <p className="meteoro-controls">
-          ←→ ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR · P PAUSA
-        </p>
-      )}
+      {playable && <p className="game-controls">{playable.controls}</p>}
 
       {over && (
         <div className="modal-bd">
