@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 import BloqueBusterGame from "./BloqueBusterGame";
 import TetrisGame from "./TetrisGame";
 import MeteoroGame from "./MeteoroGame";
+import SerpentinaGame from "./SerpentinaGame";
 /** Stat extra del HUD (p. ej. DISPARO en METEORO). `on` la resalta en neón. */
 export interface PlayableStat {
   label: string;
@@ -46,5 +47,10 @@ export const PLAYABLE: Record<string, PlayableEntry> = {
     Component: BloqueBusterGame,
     controls: "←→/RATÓN MOVER · ESPACIO SACAR · M SONIDO · P PAUSA",
     ariaLabel: "BLOQUE BUSTER: paleta y muro de bloques",
+  },
+  serpentina: {
+    Component: SerpentinaGame,
+    controls: "←↑→↓/WASD GIRAR · P PAUSA",
+    ariaLabel: "SERPENTINA: serpiente de luz y frutas de neón",
   },
 };

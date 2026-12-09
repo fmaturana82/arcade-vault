@@ -731,6 +731,8 @@ a { color: inherit; text-decoration: none; }
 .tetris-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* BLOQUE BUSTER: canvas real (800×600 lógico). */
 .bloque-buster-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* SERPENTINA: canvas real (800×600 lógico, rejilla 32×24). */
+.serpentina-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* Selector de nivel en pausa: por encima del overlay "EN PAUSA" (z-index 5). */
 .bloque-buster-levels {
   position: absolute; left: 50%; bottom: 7%; z-index: 6;
