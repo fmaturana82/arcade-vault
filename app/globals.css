@@ -727,9 +727,13 @@ a { color: inherit; text-decoration: none; }
 
 /* METEORO: canvas real (800×600 lógico, backing store × devicePixelRatio). .crt-screen ya es 4:3. */
 .meteoro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.hud-stat.shot .v { min-width: 9ch; color: var(--ink-faint); text-shadow: none; }
-.hud-stat.shot.on .v { color: var(--magenta); text-shadow: 0 0 6px rgba(255,0,110,0.6); }
-.meteoro-controls {
+/* CAÍDA: canvas real (800×600 lógico, pozo 10×20 centrado). */
+.tetris-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Stats extra del HUD de los juegos del registro (DISPARO, LÍNEAS…). */
+.hud-stat.extra .v { min-width: 9ch; color: var(--ink-faint); text-shadow: none; }
+.hud-stat.extra.on .v { color: var(--magenta); text-shadow: 0 0 6px rgba(255,0,110,0.6); }
+/* Pista de controles bajo el CRT (texto de la entrada del registro). */
+.game-controls {
   margin: 14px 0 0;
   text-align: center;
   font-family: var(--mono);
